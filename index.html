@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>au・UQ 店舗研修アプリ（ベータ版）</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --au: #ea580c;
+      --au-soft: #fff7ed;
+      --uq: #0284c7;
+      --uq-soft: #f0f9ff;
+      --ok: #16a34a;
+      --ok-soft: #f0fdf4;
+      --ng: #dc2626;
+      --ng-soft: #fef2f2;
+      --accent: #ea580c;
+      --accent-soft: #fff7ed;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brand {
+      font-weight: 800;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .user-btn {
+      font-size: 12px;
+      color: var(--muted);
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 10px;
+      cursor: pointer;
+    }
+
+    main {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Course Roadmap */
+    .course-hero {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+    .course-hero h1 {
+      margin: 0 0 6px;
+      font-size: 18px;
+    }
+    .course-hero p {
+      margin: 0 0 12px;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .progress-bar {
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+    .progress-meta {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .roadmap {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
+    }
+    .part-card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.2s ease;
+    }
+    .part-card:active { transform: scale(0.98); }
+    .part-card.done {
+      border-color: var(--ok);
+      background: #fbfffc;
+    }
+    .part-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+    .node-circle {
+      flex-shrink: 0;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--accent);
+    }
+    .part-card.done .node-circle {
+      background: var(--ok);
+      color: #fff;
+      border-color: var(--ok);
+    }
+    .part-info { min-width: 0; }
+    .part-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 2px;
+    }
+    .part-card.done .part-tag { color: var(--ok); }
+    .part-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+    .part-sub {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .part-meta {
+      flex-shrink: 0;
+      text-align: right;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    /* Empty / Coming Soon */
+    .coming-soon {
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--muted);
+    }
+    .coming-soon h2 { color: var(--text); margin: 0 0 8px; font-size: 18px; }
+    .coming-soon p { margin: 0; font-size: 14px; line-height: 1.6; }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      height: 68px;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+    .nav-btn .ico { font-size: 18px; line-height: 1; }
+    .nav-btn.active { color: var(--accent); }
+
+    /* Quiz Overlay */
+    .quiz-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: var(--bg);
+      display: none;
+      flex-direction: column;
+    }
+    .quiz-screen.open { display: flex; }
+    .quiz-top {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .close-btn {
+      border: none;
+      background: transparent;
+      font-size: 22px;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+    .quiz-progress-wrap {
+      flex: 1;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .quiz-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+    .quiz-count {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      min-width: 44px;
+      text-align: right;
+    }
+
+    .quiz-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 16px 180px;
+      max-width: 560px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .q-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .q-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .q-pill.review {
+      background: #fef3c7;
+      color: #b45309;
+    }
+    .q-text {
+      font-size: 19px;
+      font-weight: 800;
+      line-height: 1.5;
+      margin: 0 0 20px;
+    }
+    .choices {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-bottom-width: 4px;
+      border-radius: 14px;
+      padding: 15px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.4;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .choice-btn:active:not(:disabled) { transform: translateY(2px); border-bottom-width: 2px; }
+    .choice-btn.correct {
+      background: var(--ok-soft);
+      border-color: var(--ok);
+      color: #14532d;
+    }
+    .choice-btn.wrong {
+      background: var(--ng-soft);
+      border-color: var(--ng);
+      color: #7f1d1d;
+    }
+    .choice-btn:disabled { cursor: default; }
+
+    /* Feedback Sheet */
+    .feedback-sheet {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 60;
+      background: var(--card);
+      border-top: 2px solid var(--border);
+      padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+      transform: translateY(105%);
+      transition: transform 0.22s ease;
+      box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.08);
+    }
+    .feedback-sheet.show { transform: translateY(0); }
+    .feedback-sheet.ok { background: var(--ok-soft); border-top-color: var(--ok); }
+    .feedback-sheet.ng { background: var(--ng-soft); border-top-color: var(--ng); }
+    .fb-inner {
+      max-width: 560px;
+      margin: 0 auto;
+    }
+    .fb-title {
+      font-size: 17px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .feedback-sheet.ok .fb-title { color: var(--ok); }
+    .feedback-sheet.ng .fb-title { color: var(--ng); }
+    .fb-explain {
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--text);
+      margin-bottom: 14px;
+    }
+    .primary-btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 16px;
+      font-weight: 800;
+      color: #fff;
+      background: var(--accent);
+      cursor: pointer;
+    }
+    .feedback-sheet.ok .primary-btn { background: var(--ok); }
+    .feedback-sheet.ng .primary-btn { background: var(--ng); }
+
+    /* Result Screen */
+    .result-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px 20px;
+      text-align: center;
+      margin-top: 20px;
+    }
+    .result-emoji { font-size: 48px; margin-bottom: 8px; }
+    .result-title { font-size: 22px; font-weight: 800; margin: 0 0 8px; }
+    .result-score {
+      font-size: 32px;
+      font-weight: 900;
+      color: var(--accent);
+      margin: 12px 0;
+    }
+    .result-status {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 12px 0 20px;
+      line-height: 1.5;
+    }
+
+    /* Name Modal */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(15, 23, 42, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 20px;
+      width: 100%;
+      max-width: 360px;
+    }
+    .modal h3 { margin: 0 0 8px; font-size: 17px; }
+    .modal p { margin: 0 0 12px; font-size: 13px; color: var(--muted); }
+    .modal input {
+      width: 100%;
+      padding: 12px;
+      font-size: 15px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span id="brandTitle">au・UQ研修</span>
+    <span class="badge" id="courseBadge">au</span>
+  </div>
+  <button class="user-btn" id="userBtn" onclick="openNameModal()">👤 名前設定</button>
+</header>
+
+<main id="mainView"></main>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-course="au" onclick="switchCourse('au')">
+    <span class="ico">🟠</span><span>au</span>
+  </button>
+  <button class="nav-btn" data-course="uq" onclick="switchCourse('uq')">
+    <span class="ico">🔵</span><span>UQ</span>
+  </button>
+  <button class="nav-btn" data-course="fixed" onclick="switchCourse('fixed')">
+    <span class="ico">🏠</span><span>固定</span>
+  </button>
+  <button class="nav-btn" data-course="all" onclick="switchCourse('all')">
+    <span class="ico">🏆</span><span>総合</span>
+  </button>
+</nav>
+
+<!-- Quiz Screen -->
+<div class="quiz-screen" id="quizScreen">
+  <div class="quiz-top">
+    <button class="close-btn" onclick="closeQuiz()">✕</button>
+    <div class="quiz-progress-wrap">
+      <div class="quiz-progress-bar" id="quizProgressBar"></div>
+    </div>
+    <div class="quiz-count" id="quizCount">1/7</div>
+  </div>
+  <div class="quiz-body" id="quizBody"></div>
+</div>
+
+<!-- Feedback Sheet -->
+<div class="feedback-sheet" id="feedbackSheet">
+  <div class="fb-inner">
+    <div class="fb-title" id="fbTitle"></div>
+    <div class="fb-explain" id="fbExplain"></div>
+    <button class="primary-btn" id="fbNextBtn" onclick="nextQuestion()">次へ</button>
+  </div>
+</div>
+
+<!-- User Name Modal -->
+<div class="modal-bg" id="nameModal">
+  <div class="modal">
+    <h3>スタッフ名を設定</h3>
+    <p>回答結果の記録（スプレッドシート送信）に使います。</p>
+    <input type="text" id="nameInput" placeholder="例：森 / 鈴江 / 田中" />
+    <button class="primary-btn" onclick="saveName()">保存する</button>
+  </div>
+</div>
+
+<script>
+// ★ここにGASのWebアプリURL（/exec）を貼り付けると自動送信されます
+const GAS_EXEC_URL = '';
+
+const COURSE_META = {
+  au: {
+    label: 'au',
+    title: 'auコース（全6セット）',
+    desc: '基本通話・バリューリンク・マネ活2・年齢別・割引・スマトク＋を反復して定着させます。',
+    accent: '#ea580c',
+    accentSoft: '#fff7ed'
+  },
+  uq: {
+    label: 'UQ',
+    title: 'UQコース（全6セット）',
+    desc: 'トクトク2・コミコミ・自宅セット割・でんき・親子応援割・スマトク＋ for UQを網羅。',
+    accent: '#0284c7',
+    accentSoft: '#f0f9ff'
+  },
+  fixed: {
+    label: '固定',
+    title: '固定コース',
+    desc: 'インターネット回線・ホームルーター・テレビ・電話などの固定サービス研修（準備中）。',
+    accent: '#0f766e',
+    accentSoft: '#f0fdfa'
+  },
+  all: {
+    label: '総合',
+    title: '総合コース',
+    desc: 'au・UQ・固定を横断した接客ロールプレイ問題（準備中）。',
+    accent: '#7c3aed',
+    accentSoft: '#f5f3ff'
+  }
+};
+
+// 案A：au 6セット / UQ 6セット（各7〜8問）
+const COURSE_PARTS = {
+  au: [
+    {
+      id: 'au_s1',
+      tag: 'SET 1',
+      title: '基本情報・通話オプション・テザリング',
+      subtitle: '通話料・定額2種・きほんパック(V)・テザリング',
+      minutes: '約3分',
+      questions: [
+        { topic: 'au通話料', format: '3択', q: 'auの基本通話料（税込）は？', choices: ['30秒22円', '1分22円', '30秒11円'], answer: 0, explain: '基本通話料は30秒22円（税込）です。短時間通話が多い方にはライト2も検討します。' },
+        { topic: 'au通話定額', format: '3択', q: '5分以内の国内通話が24時間かけ放題のオプションと月額は？', choices: ['通話定額ライト2：880円', '通話定額2：1,980円', '電話きほんパック(V)：440円'], answer: 0, explain: '5分以内は「通話定額ライト2（880円）」です。' },
+        { topic: 'au通話定額', format: '3択', q: '国内通話が24時間かけ放題のオプションと月額は？', choices: ['通話定額2：1,980円', '通話定額ライト2：880円', '通話パック60：660円'], answer: 0, explain: '24時間かけ放題は「通話定額2（1,980円）」です。' },
+        { topic: 'きほんパック', format: '○×', q: '【○×】通話定額2などの対象オプション加入時でも、電話きほんパック(V)は必ず440円かかる。', choices: ['×（対象加入時は無料）', '○（必ずかかる）'], answer: 0, explain: '通話定額2などの対象オプション・料金プラン加入時は無料になります。' },
+        { topic: 'きほんパック', format: '3択', q: '電話きほんパック(V)に含まれるサービスの組み合わせは？', choices: ['お留守番サービスEX・割込通話・三者通話・迷惑電話撃退', 'Pontaパス・au海外放題・Starlink Direct', 'データくりこし・増量オプションⅡ'], answer: 0, explain: '留守番電話・割込・三者通話・迷惑電話撃退の4つがセットです。' },
+        { topic: 'テザリング', format: '3択', q: 'auのテザリング案内で押さえるべきポイントは？', choices: ['原則無料だが申込要。一部旧プランは有料', '申込不要で全旧プランも無料', '常時有料オプション'], answer: 0, explain: '「申込が必要」「一部旧プランは有料」の2点を必ず確認します。' },
+        { topic: 'au通話定額', format: '接客', q: '「留守番電話が必要で、通話時間も長め」なお客様に確認すべきことは？', choices: ['通話定額2ときほんパック(V)の無料条件', 'テザリングの申込有無だけ', 'Pontaパスのクーポンだけ'], answer: 0, explain: '通話オプションと電話きほんパック(V)の無料条件をセットで確認します。' }
+      ]
+    },
+    {
+      id: 'au_s2',
+      tag: 'SET 2',
+      title: 'auバリューリンクプラン',
+      subtitle: '料金・割引内訳・特典・データ上限',
+      minutes: '約4分',
+      questions: [
+        { topic: 'バリューリンク料金', format: '3択', q: 'auバリューリンクプランの基本料金（割引前）と最安値は？', choices: ['基本8,008円／最安5,478円', '基本9,328円／最安8,228円', '基本4,928円／最安2,398円'], answer: 0, explain: '家族割プラス（3人以上－1,210円）・スマバリ（－1,100円）・カード割（－220円）適用で5,478円です。' },
+        { topic: 'バリューリンク割引', format: '○×', q: '【○×】auバリューリンクプランの家族割プラスは、2人でも3人以上でも同じ－1,210円割引になる。', choices: ['×（2人は－660円、3人以上－1,210円）', '○（同額）'], answer: 0, explain: '2人加入時は－660円、3人以上は－1,210円です。' },
+        { topic: 'バリューリンク上限', format: '3択', q: 'auバリューリンクプランのデータ上限・テザリング上限は？', choices: ['月200GB超で最大5Mbps制限、テザリング等は合計60GBまで', '完全無制限で制限なし', '月100GB超で制限、テザリング10GBまで'], answer: 0, explain: '200GB／月超で速度制限（最大5Mbps）、テザリング等は合計60GBまでが目安です。' },
+        { topic: 'Starlink', format: '3択', q: '圏外でも空が見えれば衛星と直接通信し、対象アプリ・メッセージが使える特典は？', choices: ['au Starlink Direct', 'au 5G Fast Lane', 'au海外放題'], answer: 0, explain: '衛星直接通信は「au Starlink Direct」です。' },
+        { topic: '海外放題', format: '3択', q: '海外でも毎月15日分のデータ通信が無料になる特典は？', choices: ['au海外放題', 'Pontaパス', 'サブスクぷらすポイント'], answer: 0, explain: 'au海外放題は毎月15日分の海外データ通信が無料です。' },
+        { topic: '地震サポート', format: '3択', q: 'ご契約住所で震度7発生時、手続き不要で3万円を受け取れる特典は？', choices: ['地震の備えサポート', 'au 5G Fast Lane', 'Pontaパス'], answer: 0, explain: '「地震の備えサポート」です。防災面の安心感として案内できます。' },
+        { topic: 'サブスク特典', format: '○×', q: '【○×】サブスクぷらすポイントではNetflixやApple Music等の対象サブスクでPontaポイント還元が狙える。', choices: ['○（最大20%還元）', '×（対象外）'], answer: 0, explain: '対象サブスクで最大20%Pontaポイント還元です（最新対象はカタログ確認）。' }
+      ]
+    },
+    {
+      id: 'au_s3',
+      tag: 'SET 3',
+      title: 'auバリューリンク マネ活2',
+      subtitle: '金融3大特典・実質負担・スタート割・注意点',
+      minutes: '約4分',
+      questions: [
+        { topic: 'マネ活2料金', format: '3択', q: 'auバリューリンク マネ活2の基本料金（割引前）と最安値は？', choices: ['基本9,328円／最安8,228円', '基本8,008円／最安5,478円', '基本4,048円／最安2,728円'], answer: 0, explain: 'スマートバリュー（－1,100円）適用で最安8,228円、特典フル活用時は実質3,528円の目安です。' },
+        { topic: 'マネ活2通信特典', format: '3択', q: '通信料お支払い特典で最大1,650円／月がauじぶん銀行へ還元される条件は？', choices: ['au PAYカード支払い＋引落口座をauじぶん銀行に設定', '口座開設のみ', 'Pontaパス加入のみ'], answer: 0, explain: 'その他銀行を引落口座にした場合は1,100円Pontaポイント還元になります。' },
+        { topic: 'マネ活2買物特典', format: '3択', q: 'お買い物特典でゴールドカード会員の還元率と月間上限は？', choices: ['還元率5%（最大2,500円相当／月）', '還元率1%（最大500円相当／月）', '還元率10%（上限なし）'], answer: 0, explain: 'ゴールドは5%、シルバーは1%還元（最大2,500円相当／月）です。' },
+        { topic: 'マネ活2預金特典', format: '3択', q: '銀行あずけて特典（最大550円／月還元）の条件目安は？', choices: ['ゴールド会員＋じぶん銀行口座で月末円普通預金残高50万円以上', '残高1万円以上なら誰でも対象', 'カード未保有でも対象'], answer: 0, explain: 'ゴールド会員＋auじぶん銀行の普通預金残高に応じた還元です。' },
+        { topic: 'マネ活2注意', format: '○×', q: '【○×】マネ活2の実質負担額を説明するとき、au PAYゴールドカードの年会費（11,000円）は省いてよい。', choices: ['×（年会費11,000円が別途必要と伝える）', '○（省いてよい）'], answer: 0, explain: '年会費11,000円と、後日ポイント／口座還元である点を必ず説明します。' },
+        { topic: 'スタート割', format: '3択', q: 'auスマートバリュー スタート割（翌月から最大1年1,650円割引）の条件は？', choices: ['ネット登録・スマバリ申込＋翌月末までにマネ活2加入', '既存契約のまま自動適用', 'UQからの移行だけで適用'], answer: 0, explain: '対象ネット等の新規登録・スマバリ申込と加入期限の両方を満たす必要があります。' },
+        { topic: 'マネ活2注意', format: '接客', q: '「毎月3,528円になるんでしょ？」と聞かれたときの誠実な回答は？', choices: ['支払額は最安8,228円で、条件達成時の後日還元を差し引いた実質額と説明する', 'そのまま無条件で3,528円引き落とされると伝える', '年会費はかからないと伝える'], answer: 0, explain: '「支払額」と「還元込みの実質額」を分けて説明するとトラブルを防げます。' }
+      ]
+    },
+    {
+      id: 'au_s4',
+      tag: 'SET 4',
+      title: 'スマホミニプラン＋・年齢別プラン',
+      subtitle: '段階制・U12・U18・シニアバリュープラン',
+      minutes: '約4分',
+      questions: [
+        { topic: 'ミニプラン', format: '3択', q: 'スマホミニプラン＋の段階区分と割引後目安は？', choices: ['〜1GB：2,398円／1〜3GB：4,048円／3〜5GB：5,698円', '〜5GB：1,628円／〜30GB：2,728円', '〜3GB：1,078円／〜20GB：2,728円'], answer: 0, explain: '基本料金4,928円〜8,228円から各種割引を適用した目安です。' },
+        { topic: 'ミニプラン', format: '○×', q: '【○×】スマホミニプラン＋は家族割プラス（3人以上－1,210円）の割引対象になる。', choices: ['○（対象）', '×（対象外）'], answer: 0, explain: '家族割プラス・スマバリ・au PAYカードお支払い割が対象です。' },
+        { topic: 'U12', format: '3択', q: 'U12バリュープラン（5〜12歳）の特徴として正しいのは？', choices: ['通話・SMS中心で常時低速。コドマモ・auキッズラボ無料（550円目安）', '月200GBまで高速通信', '60歳以上向け5GBプラン'], answer: 0, explain: '常時低速設計である点も保護者へ必ず説明します。' },
+        { topic: 'U12', format: '○×', q: '【○×】U12バリュープランのU12家族割は、家族割プラスの人数カウントに含まれる。', choices: ['×（カウントなし・グループに無制限プラン等が必要）', '○（含まれる）'], answer: 0, explain: 'U12家族割はカウント対象外で、無制限プラン等が同じグループに必要です。' },
+        { topic: 'U18', format: '3択', q: 'U18バリュープラン（5〜18歳）のデータ仕様と最安目安は？', choices: ['〜20GBの2段階制（〜3GBは1,078円目安・増量CPで10GB）', '常時低速で550円', '定額35GBで3,168円'], answer: 0, explain: '23歳の翌月から定額20GBに移行します。最新増量CPはカタログ確認を。' },
+        { topic: 'U18', format: '3択', q: 'U18バリュープランのスマバリ割引額・家族割プラス（3人以上）は？', choices: ['スマバリ550円・家族割プラス550円（2人は220円）', 'スマバリ1,100円・家族割プラス1,210円', '割引なし'], answer: 0, explain: '通常プランより割引額が異なるため注意が必要です。' },
+        { topic: 'シニア', format: '○×', q: '【○×】シニアバリュープラン（60歳以上）は5GB・5分かけ放題付で、＋1,100円で24時間無料にできる。', choices: ['○（その通り）', '×（追加不可）'], answer: 0, explain: '最安2,728円目安。家族割プラスはカウントのみです。' }
+      ]
+    },
+    {
+      id: 'au_s5',
+      tag: 'SET 5',
+      title: '割引制度・UQ→au移行プログラム',
+      subtitle: 'スマバリ条件・家族割プラス・カード割・移行特典',
+      minutes: '約3分',
+      questions: [
+        { topic: 'スマバリ条件', format: '○×', q: '【○×】auスマートバリューは、自宅のネット回線のみの契約で電話サービスがなくても適用できる。', choices: ['×（原則ネット＋電話等の条件が必要）', '○（ネットのみで可）'], answer: 0, explain: 'ネットのみは対象外です。auひかりプラスのWi-Fiパック等もOrangeで確認します。' },
+        { topic: 'スマバリ上限', format: '3択', q: '自宅ネット1回線につき、スマバリの割引対象となる最大回線数は？', choices: ['合計10回線まで（タブレット・PC含む）', '合計3回線まで', '合計5回線まで'], answer: 0, explain: '別姓・別住所の場合は家族関係を証明する書類が必要です。' },
+        { topic: 'スマバリ対象', format: '3択', q: 'auスマートバリューの対象ネットサービス例に含まれないものは？', choices: ['ネット未契約＋公衆Wi-Fiのみ', 'eo光／auひかり／J:COM', 'BIGLOBE光／So-net光／@nifty光'], answer: 0, explain: '光サービス・ケーブルテレビ・光コラボ・WiMAXルーター等が対象です。' },
+        { topic: '家族割プラス', format: '3択', q: '家族割プラス（通常プラン）の割引額として正しいものは？', choices: ['2人：－660円／3人以上：－1,210円', '2人：－550円／3人以上：－1,100円', '一律－220円'], answer: 0, explain: '別姓・別住所の家族は証明書類が必要です。' },
+        { topic: 'カード割', format: '3択', q: 'au PAYカードお支払い割の割引額は？', choices: ['－220円（一部旧プラン－187円）', '－550円', '－1,100円'], answer: 0, explain: 'au PAYカードでの支払い設定が条件です。' },
+        { topic: 'UQ移行', format: '3択', q: 'UQ mobile→au移行プログラムの割引額と期間は？', choices: ['翌月から最大12カ月間2,640円割引', '翌月から最大6カ月間1,100円割引', '永年550円割引'], answer: 0, explain: 'UQ利用開始から6カ月経過＋同一番号で対象プラン（無制限等）へ移行が条件です。' },
+        { topic: 'UQ移行', format: '○×', q: '【○×】UQ→au移行プログラムは、同一回線で何度でも適用できる。', choices: ['×（1回線につき1回限り）', '○（何度でも可）'], answer: 0, explain: '1回線1回限り・同一番号移行などの要件を必ず確認します。' }
+      ]
+    },
+    {
+      id: 'au_s6',
+      tag: 'SET 6',
+      title: 'スマホトクするプログラム＋',
+      subtitle: '2026年2月開始・返却・特典利用料・買替特典',
+      minutes: '約3分',
+      questions: [
+        { topic: 'スマトク開始', format: '3択', q: 'auの「スマホトクするプログラム＋」提供開始日は？', choices: ['2026年2月26日', '2026年12月10日', '2025年4月1日'], answer: 0, explain: 'UQ版は2026年12月10日開始なので混同しないよう注意します。' },
+        { topic: 'スマトク仕組み', format: '3択', q: '端末を何カ月目以降に返却すると最終回（残価）が不要になる？', choices: ['13カ月目以降', '6カ月目以降', '24カ月目のみ'], answer: 0, explain: '返却しても23回目までの分割支払いは必要です。' },
+        { topic: 'スマトク継続', format: '3択', q: '端末を返却せず継続利用する場合、残価はどうなる？', choices: ['残価を再度24回に分割して支払い', '一括免除される', '5倍の違約金がかかる'], answer: 0, explain: '返却しない場合は残価の再分割でそのまま使い続けられます。' },
+        { topic: '特典利用料', format: '3択', q: 'スマホトクするプログラム＋で返却時に必要となる可能性がある費用は？', choices: ['最大22,000円の特典利用料（機種により異なる）', '必ず50,000円の手数料', '旧スマトクと同じく一切設定なし'], answer: 0, explain: '旧スマトクは返却時の22,000円特典利用料が不要だった点が大きな違いです。' },
+        { topic: 'au買替特典', format: '3択', q: 'au買替特典を適用すると、特典利用料はどうなる？', choices: ['auで対象機種へ機種変更すると同額割引され実質0円', '半額になる', '変わらない'], answer: 0, explain: '返却＋auでの対象機種への機種変更がポイントです。' },
+        { topic: '故障時利用料', format: '○×', q: '【○×】端末に故障や破損がある場合、最大22,000円の故障時利用料が発生することがある。', choices: ['○（発生する場合あり）', '×（発生しない）'], answer: 0, explain: '端末の状態によっては特典自体を利用できない場合もあります。' },
+        { topic: 'スマトク比較', format: '接客', q: 'お客様に「旧スマトクと何が違うの？」と聞かれたときの端的な回答は？', choices: ['返却時に最大22,000円の特典利用料がかかる点（買替特典で相殺可）', '返却期間が36カ月になった点', '残価がなくなった点'], answer: 0, explain: '旧版との違いを一言で説明できると信頼度が上がります。' }
+      ]
+    }
+  ],
+
+  uq: [
+    {
+      id: 'uq_s1',
+      tag: 'SET 1',
+      title: '基本情報・通話オプション・増量オプションⅡ',
+      subtitle: 'くりこし・テザリング・かけ放題・必須条件',
+      minutes: '約3分',
+      questions: [
+        { topic: 'UQ基本', format: '3択', q: 'UQ mobileの基本仕様として正しいのは？', choices: ['余ったデータは翌月くりこし・通話30秒22円・テザリング標準', 'くりこし不可・通話30秒11円', 'テザリングは常に有料'], answer: 0, explain: 'くりこしと標準テザリングはUQの大きな強みです。' },
+        { topic: 'UQ通話', format: '3択', q: 'トクトクプラン2対象の「通話パック60」の内容と月額は？', choices: ['月間最大60分定額：660円', '5分かけ放題：880円', '24時間かけ放題：1,980円'], answer: 0, explain: '通話放題ライトは880円、通話放題は1,980円です。' },
+        { topic: 'UQ通話', format: '○×', q: '【○×】トクトクプラン2の通話放題（1,980円）は、60歳以上の場合1,100円割引になる。', choices: ['○（1,100円割引）', '×（割引なし）'], answer: 0, explain: 'シニアのお客様には大きな訴求ポイントになります。' },
+        { topic: 'きほんパック', format: '○×', q: '【○×】UQでも対象通話オプション加入時は電話きほんパック(V)（440円）が無料になる。', choices: ['○（無料）', '×（必ず440円）'], answer: 0, explain: '留守番電話・割込・三者通話・迷惑電話撃退のパッケージです。' },
+        { topic: '増量OP2', format: '3択', q: '増量オプションⅡの月額・増量分・初回無料期間は？', choices: ['月額550円で5GB増量・初回7カ月間無料', '月額1,100円で10GB増量・初回3カ月無料', '月額330円で3GB増量・無料なし'], answer: 0, explain: '初回加入なら適用月から7カ月間無料です。' },
+        { topic: '増量OP2注意', format: '○×', q: '【○×】MNP等の割引特典で増量オプションⅡ加入が必須のときでも、案内を省いてよい。', choices: ['×（加入必須条件と無料期間を必ず案内）', '○（省いてよい）'], answer: 0, explain: '特典の適用要件になるため、案内漏れを防ぎます。' },
+        { topic: 'UQ基本', format: '接客', q: '「データが少し余りがちだけど、たまに多く使う」お客様に合うUQの強みは？', choices: ['データくりこしで翌月まで無駄なく使える点', 'くりこし不可なので毎月使い切る必要がある点', '5分通話が自動付帯しない点'], answer: 0, explain: '利用の波がある方にくりこしは刺さりやすいです。' }
+      ]
+    },
+    {
+      id: 'uq_s2',
+      tag: 'SET 2',
+      title: 'トクトクプラン2・コミコミプランバリュー',
+      subtitle: '2段階料金・セット割なし・ゴールドカード条件',
+      minutes: '約4分',
+      questions: [
+        { topic: 'トクトク2', format: '3択', q: 'トクトクプラン2のデータ区分と基本料金（割引前）は？', choices: ['〜5GB／5〜30GBの2段階制・基本4,048円', '〜35GB定額・基本3,828円', '〜1GB／〜3GB／〜5GBの3段階'], answer: 0, explain: '自宅セット割が使える方向けの2段階制プランです。' },
+        { topic: 'トクトク2', format: '3択', q: 'トクトクプラン2（5GB未満時）の最安値1,628円の内訳は？', choices: ['自宅セット割－1,100・5GB未満－1,100・カード割－220', 'おトク割－660のみ', '家族セット割－550・親子応援割－1,100'], answer: 0, explain: '5GB以上利用時は2,728円（5GB未満割引なし）になります。' },
+        { topic: 'コミコミ', format: '3択', q: 'コミコミプランバリューに含まれる内容は？', choices: ['35GB・10分かけ放題・Pontaパス無料', '5GB・かけ放題なし・セット割必須', '20GB・5分かけ放題のみ'], answer: 0, explain: '自宅セット割などの条件なしで使えるのが魅力です。' },
+        { topic: 'コミコミ', format: '3択', q: 'コミコミプランバリューで24時間かけ放題にしたい場合の追加料金は？', choices: ['＋1,100円', '＋550円', '追加不可'], answer: 0, explain: '標準の10分かけ放題から＋1,100円で24時間かけ放題に変更できます。' },
+        { topic: 'おトク割', format: '3択', q: 'UQコミコミおトク割（－660円）適用時の最安値と初期期間は？', choices: ['最安3,168円（初回加入から13カ月間）', '最安2,728円（12カ月間）', '最安1,628円（永年）'], answer: 0, explain: '基本3,828円－660円＝3,168円です。' },
+        { topic: 'おトク割継続', format: '○×', q: '【○×】UQコミコミおトク割は、14カ月目以降も無条件で割引が継続される。', choices: ['×（au PAYゴールドカード会員・支払設定等の条件あり）', '○（無条件継続）'], answer: 0, explain: '16カ月目までに申込、17カ月目末までに発行が条件目安です。' },
+        { topic: 'UQプラン比較', format: '接客', q: '「ネット回線は他社でセット割不可。通話もちょこちょこする」お客様に合うのは？', choices: ['コミコミプランバリュー', 'トクトクプラン2', 'U12バリュープラン'], answer: 0, explain: 'セット割不要・10分かけ放題込みのコミコミが提案しやすいです。' }
+      ]
+    },
+    {
+      id: 'uq_s3',
+      tag: 'SET 3',
+      title: '自宅セット割（ネット・でんき）・ポイントアップ',
+      subtitle: '対象回線・auでんき・関西オール電化・還元率',
+      minutes: '約4分',
+      questions: [
+        { topic: '自宅ネット', format: '3択', q: '自宅セット割インターネットコースの最大割引額と回線上限は？', choices: ['最大1,100円／月（ネット1回線につき合計10回線まで）', '最大550円／月（3回線まで）', '最大2,640円／月（5回線まで）'], answer: 0, explain: '別姓・別住所は家族関係を証明する書類が必要です。' },
+        { topic: '自宅ネット', format: '○×', q: '【○×】自宅のネットのみ（電話サービスなし）でも、自宅セット割インターネットコースは必ず適用できる。', choices: ['×（ネット＋電話等の対象条件が必要）', '○（ネットのみで適用可）'], answer: 0, explain: 'auひかりプラスのWi-Fiパック等も含めOrangeで確認します。' },
+        { topic: 'でんきコース', format: '3択', q: 'ネット回線が対象外のお客様に代替提案しやすいコースは？', choices: ['自宅セット割でんきコース（auでんき加入で－1,100円）', '通話パック60の追加', '増量オプションⅡの解除'], answer: 0, explain: '関西ではオール電化も切替対象となる場合があります。' },
+        { topic: 'auでんき', format: '3択', q: 'auでんきの通常ポイント還元目安（メモ記載）は？', choices: ['8,000円以上で1%、8,000円未満で0.5%', '一律5%', '還元なし'], answer: 0, explain: '従量電灯Aに近い料金設計でポイントが貯まります。' },
+        { topic: 'でんきPU', format: '3択', q: 'auでんきポイントアップで、対象回線が2回線・3回線・5回線以上の上乗せは？', choices: ['2回線+1%／3回線+2%／5回線以上+4%', '一律+1%', '一律+10%'], answer: 0, explain: '合計最大5%還元になるサービスです（最新対象プランはカタログ確認）。' },
+        { topic: 'でんきPU', format: '○×', q: '【○×】UQのコミコミプランバリューは、auでんきポイントアップの対象プラン例に含まれる。', choices: ['○（含まれる）', '×（含まれない）'], answer: 0, explain: 'auのバリューリンク・マネ活2・年齢別プラン等も対象例です。' },
+        { topic: '自宅でんき', format: '接客', q: '「関西電力の従量電灯Aでネットは他社」なお客様への切り口は？', choices: ['auでんき切替で自宅セット割でんきコース（－1,100円）を狙う提案', 'セット割は絶対に無理と断る', '家族セット割の割引額が1,100円と伝える'], answer: 0, explain: 'ネット対象外でも電気から割引を作れるのがUQの強みです。' }
+      ]
+    },
+    {
+      id: 'uq_s4',
+      tag: 'SET 4',
+      title: '家族セット割・併用不可ルール',
+      subtitle: '割引額・書類条件・重複不可の整理',
+      minutes: '約3分',
+      questions: [
+        { topic: '家族セット割', format: '3択', q: 'UQの家族セット割の条件と割引額は？', choices: ['同一グループ2人以上で－550円／月', '3人以上で－1,210円／月', '1人でも－1,100円／月'], answer: 0, explain: '対象プランに加入しているご家族が対象です。' },
+        { topic: '家族セット割', format: '○×', q: '【○×】別姓・別住所のご家族でも、家族関係を証明する書類があればグループを組める。', choices: ['○（書類が必要だが可能）', '×（絶対に不可）'], answer: 0, explain: '案内時に証明書類の有無を確認しておくとスムーズです。' },
+        { topic: '併用不可', format: '○×', q: '【○×】自宅セット割（ネット）と自宅セット割（でんき）は併用して2,200円引きできる。', choices: ['×（併用不可）', '○（併用可能）'], answer: 0, explain: 'どちらか一方のみの適用となります。' },
+        { topic: '併用不可', format: '○×', q: '【○×】自宅セット割と家族セット割は併用できる。', choices: ['×（併用不可）', '○（併用可能）'], answer: 0, explain: '自宅セット割（1,100円）の方が割引額が大きいため優先して確認します。' },
+        { topic: 'カード割', format: '3択', q: 'UQのau PAYカードお支払い割の割引額は？', choices: ['－220円（一部旧プラン－187円）', '－550円', '－1,100円'], answer: 0, explain: 'トクトクプラン2では自宅セット割等と併用可能です。' },
+        { topic: '併用不可', format: '接客', q: '「家族割もネット割もでんき割も全部乗りますよね？」と聞かれたら？', choices: ['3つは併用不可のため、一番お得な自宅セット割（－1,100円）を軸にご案内します', '全部合計で－2,750円引きですと伝える', 'どれも対象外ですと伝える'], answer: 0, explain: '併用不可ルールを最初に整理すると誤案内を防げます。' },
+        { topic: '割引比較', format: '3択', q: '「家族2人・自宅ネット対象外・auでんき切替可能」の場合、割引額が大きいのは？', choices: ['自宅セット割でんきコース（－1,100円）', '家族セット割（－550円）', 'カード割のみ（－220円）'], answer: 0, explain: '－550円より－1,100円の方が有利になる点を比較提示します。' }
+      ]
+    },
+    {
+      id: 'uq_s5',
+      tag: 'SET 5',
+      title: 'UQ親子応援割',
+      subtitle: '対象・12カ月割引・300GB特典・440円差額トーク',
+      minutes: '約4分',
+      questions: [
+        { topic: '親子応援割', format: '3択', q: 'UQ親子応援割の対象と割引額・期間は？', choices: ['5〜18歳以下とその家族。翌月から最大12カ月間1,100円割引', '20歳以上のみ。6カ月間550円割引', '60歳以上のみ。永年1,100円割引'], answer: 0, explain: '家族はU18と同じ家族セット割グループに加入していることが条件です。' },
+        { topic: '親子プラン変更', format: '○×', q: '【○×】対象プラン間でプラン変更した場合、UQ親子応援割は即終了する。', choices: ['×（割引は継続・期間は引き継ぎ）', '○（即終了）'], answer: 0, explain: '期間はリセットされず引き継がれる点も押さえます。' },
+        { topic: '親子コミコミ', format: '3択', q: 'コミコミプランバリューの親子応援割適用時の最安値と特典は？', choices: ['最安2,068円・3年間使える300GBプレゼント', '最安1,628円・無制限', '最安3,168円・特典なし'], answer: 0, explain: '基本3,828円－おトク割660円－親子応援割1,100円＝2,068円です。' },
+        { topic: '親子300GB', format: '○×', q: '【○×】コミコミの300GBプレゼントは、途中でプラン変更しても消滅しない。', choices: ['×（プラン変更すると消滅）', '○（消滅しない）'], answer: 0, explain: 'データ特典を消さないためにもプラン変更前は必ず確認します。' },
+        { topic: '親子トクトク', format: '○×', q: '【○×】トクトクプラン2にUQ親子応援割を適用中も、5GB未満割引はそのまま適用される。', choices: ['×（応援割期間中は5GB未満割引なし）', '○（併用可能）'], answer: 0, explain: '応援割期間中のトクトク2は最安1,628円（自宅割＋カード割＋親子割）です。' },
+        { topic: '親子差額', format: '3択', q: 'メモ記載の「コミコミとトクトク2の最安値差額」とコミコミ側の強みは？', choices: ['差額440円。セット割不要・10分カケホ・Pontaパス・300GB特典', '差額1,500円。通話無料なし', '差額なし'], answer: 0, explain: '440円差で得られる価値を言語化できると提案が強くなります。' },
+        { topic: '親子差額', format: '接客', q: '「一番安いトクトク2（1,628円）だけでいいよね？」というご家族への提案ポイントは？', choices: ['＋440円で10分かけ放題・Pontaパス・300GB・35GB枠になるコミコミも比較する', 'トクトク2以外は損と断定する', '差額が2,000円あると伝える'], answer: 0, explain: '価格差と特典差をセットで比べると納得感が高まります。' }
+      ]
+    },
+    {
+      id: 'uq_s6',
+      tag: 'SET 6',
+      title: 'スマホトクするプログラム＋ for UQ mobile',
+      subtitle: '2026年12月開始・返却期間・解約後継続・故障時利用料',
+      minutes: '約3分',
+      questions: [
+        { topic: 'UQスマトク開始', format: '3択', q: 'スマホトクするプログラム＋ for UQ mobileの提供開始日は？', choices: ['2026年12月10日', '2026年2月26日', '2025年12月10日'], answer: 0, explain: 'au版（2026年2月26日）とは開始日が異なります。' },
+        { topic: 'UQスマトク返却', format: '3択', q: '最終回（残価）が不要になる返却期間の目安は？', choices: ['13カ月目〜25カ月目', '1カ月目〜12カ月目', '36カ月目以降のみ'], answer: 0, explain: '返却しても23回目までの分割支払いは必要です。' },
+        { topic: 'UQスマトク継続', format: '○×', q: '【○×】端末を返却せず継続利用する場合、残価を再度24回に分割して支払う。', choices: ['○（再分割）', '×（一括免除）'], answer: 0, explain: 'そのまま同じ端末を使い続ける選択肢もあります。' },
+        { topic: 'UQスマトク解約', format: '○×', q: '【○×】UQ mobile回線を解約すると、プログラムの継続利用はできなくなる。', choices: ['×（回線解約後も継続利用可能）', '○（即失効）'], answer: 0, explain: '他社へ移行してもプログラム自体は継続できます。' },
+        { topic: 'UQ特典利用料', format: '3択', q: '特典利用料の最大額と、メモ時点（2026年12月31日現在）の状況は？', choices: ['最大22,000円（2026年12月31日現在、対象機種すべて設定なし）', '必ず50,000円発生', '旧スマトクのみ22,000円必須'], answer: 0, explain: '時期により対象機種や設定有無が変わる可能性があるためカタログで確認します。' },
+        { topic: 'UQ買替特典', format: '3択', q: 'UQ mobile買替特典の仕組みは？', choices: ['プログラム利用時にUQで対象機種へ機種変更すると特典利用料と同額割引', '他社MNPで残価0円', '手数料が2倍還元'], answer: 0, explain: '機種変更時の実質負担を抑える特典です。' },
+        { topic: 'UQ故障料', format: '3択', q: '端末の故障・破損がある場合の故障時利用料の最大額は？', choices: ['最大22,000円（不課税）', '無料', '最大55,000円'], answer: 0, explain: '状態によっては別途費用がかかる点を事前に説明します。' }
+      ]
+    }
+  ],
+
+  fixed: [],
+  all: []
+};
+
+// State
+let currentCourse = 'au';
+let activePart = null;
+let queue = [];
+let initialTotal = 0;
+let firstPassResults = {}; // qIndex -> boolean (first try)
+let currentItem = null;
+let answered = false;
+
+const STORAGE_KEY_DONE = 'auuq_beta_done_v1';
+const STORAGE_KEY_NAME = 'auuq_beta_name_v1';
+
+function getDoneMap() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY_DONE) || '{}'); }
+  catch { return {}; }
+}
+function markPartDone(partId) {
+  const m = getDoneMap();
+  m[partId] = true;
+  localStorage.setItem(STORAGE_KEY_DONE, JSON.stringify(m));
+}
+function getUserName() {
+  return localStorage.getItem(STORAGE_KEY_NAME) || '';
+}
+function updateUserBtn() {
+  const name = getUserName();
+  document.getElementBy
